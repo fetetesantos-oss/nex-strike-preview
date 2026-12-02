@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="nsGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="50%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#DC2626" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="#080B10" />
+  <rect x="28" y="28" width="456" height="456" rx="72" fill="#0E131B" stroke="url(#nsGrad)" stroke-width="12" />
+  <circle cx="256" cy="256" r="148" fill="none" stroke="#38BDF8" stroke-width="16" opacity="0.9" />
+  <circle cx="256" cy="256" r="88" fill="none" stroke="#F8FAFC" stroke-width="10" opacity="0.85" />
+  <rect x="245" y="64" width="22" height="72" rx="4" fill="#38BDF8" />
+  <rect x="245" y="376" width="22" height="72" rx="4" fill="#38BDF8" />
+  <rect x="64" y="245" width="72" height="22" rx="4" fill="#EF4444" />
+  <rect x="376" y="245" width="72" height="22" rx="4" fill="#EF4444" />
+  <path d="M150 362 L362 150" stroke="#EF4444" stroke-width="24" stroke-linecap="round" />
+  <circle cx="256" cy="256" r="26" fill="#080B10" stroke="#F8FAFC" stroke-width="8" />
+</svg>

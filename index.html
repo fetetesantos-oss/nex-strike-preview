@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>NEX STRIKE — NS REMASTER 1.0</title>
+    <meta
+      name="description"
+      content="NEX STRIKE NS REMASTER 1.0 — FPS tático militar 5v5 em Three.js/WebGL com 3 mapas completos (Blacksite, Urban Conflict, Desert Outpost), PBR escaneado, HDRI, operadores SkinnedMesh e controles PC/Android."
+    />
+    <meta property="og:title" content="NEX STRIKE — NS REMASTER 1.0" />
+    <meta
+      property="og:description"
+      content="NEX STRIKE NS REMASTER 1.0 — FPS tático militar 5v5 com 3 mapas completos, PBR escaneado, operadores 3D SkinnedMesh e arsenal tático."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#080B10" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="NEX STRIKE" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <style>@media (orientation:portrait){#nex-initial-splash{transform-origin:0 0;width:100dvh;height:100dvw;top:0;left:0;transform:rotate(90deg)translateY(-100%);inset:auto!important}}</style>
+    <script type="module" crossorigin src="./assets/index-DR8b1vAR.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-bTMGZKMr.css">
+  <link rel="manifest" href="./manifest.webmanifest"></head>
+  <body class="bg-black text-[#E6E9EC] overflow-hidden select-none">
+    <div id="root">
+      <div
+        id="nex-initial-splash"
+        style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000000;color:#E6E9EC;font-family:system-ui,-apple-system,sans-serif;gap:8px;"
+      >
+        <div style="font-size:34px;font-weight:800;letter-spacing:0.14em;color:#F8FAFC;">
+          NEX STRI<span style="color:#EF4444;">K</span>E
+        </div>
+        <div style="font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:#64748B;">
+          Inicializando motor 3D...
+        </div>
+        <div style="position:absolute;bottom:12px;right:18px;font-family:monospace;font-size:10px;letter-spacing:0.18em;color:rgba(255,255,255,0.5);">
+          nex corporention
+        </div>
+      </div>
+    </div>
+
+    <!-- Lightweight zero-dependency fallback against HTTP 429 / transient script load failures -->
+    <div
+      id="nex-boot-fallback"
+      style="display:none;position:fixed;inset:0;z-index:9999;background:#080B10;color:#E6E9EC;font-family:system-ui,-apple-system,sans-serif;align-items:center;justify-content:center;padding:24px;"
+    >
+      <div
+        style="max-width:420px;width:100%;background:#0E131B;border:1px solid #263040;border-radius:4px;padding:24px;text-align:center;"
+      >
+        <div style="font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:#38BDF8;font-weight:700;margin-bottom:8px;">
+          NEX STRIKE · RECUPERAÇÃO DE CARREGAMENTO
+        </div>
+        <h1 style="font-size:22px;font-weight:700;margin:0 0 10px 0;color:#F8FAFC;">
+          Limite temporário de requisições
+        </h1>
+        <p id="nex-boot-fallback-msg" style="font-size:13px;line-height:1.5;color:#94A3B8;margin:0 0 18px 0;">
+          O servidor limitou temporariamente o carregamento (HTTP 429). Aguarde alguns segundos antes de tentar novamente.
+        </p>
+        <button
+          id="nex-boot-retry-btn"
+          type="button"
+          style="width:100%;padding:11px 16px;background:#2563EB;color:#FFFFFF;border:none;border-radius:3px;font-weight:700;font-size:14px;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;"
+        >
+          Tentar Novamente
+        </button>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        window.__NEX_STRIKE_MOUNTED = false;
+        var RETRY_KEY = 'nex_strike_boot_retries';
+        var fallbackShown = false;
+
+        function showFallback(reason) {
+          if (window.__NEX_STRIKE_MOUNTED || fallbackShown) return;
+          fallbackShown = true;
+          var panel = document.getElementById('nex-boot-fallback');
+          var msg = document.getElementById('nex-boot-fallback-msg');
+          var btn = document.getElementById('nex-boot-retry-btn');
+          if (!panel || !msg || !btn) return;
+          panel.style.display = 'flex';
+
+          var attempts = 0;
+          try {
+            attempts = Number(sessionStorage.getItem(RETRY_KEY) || '0') || 0;
+          } catch (_) {}
+
+          btn.onclick = function () {
+            try {
+              sessionStorage.setItem(RETRY_KEY, '0');
+            } catch (_) {}
+            window.location.reload();
+          };
+
+          if (attempts < 3) {
+            var delaySec = 6 * Math.pow(2, attempts);
+            try {
+              sessionStorage.setItem(RETRY_KEY, String(attempts + 1));
+            } catch (_) {}
+            var remaining = delaySec;
+            var updateText = function () {
+              msg.textContent =
+                (reason || 'O servidor de preview limitou temporariamente o carregamento (HTTP 429).') +
+                ' Nova tentativa automática em ' +
+                remaining +
+                's...';
+            };
+            updateText();
+            var timer = setInterval(function () {
+              if (window.__NEX_STRIKE_MOUNTED) {
+                clearInterval(timer);
+                panel.style.display = 'none';
+                return;
+              }
+              remaining -= 1;
+              if (remaining <= 0) {
+                clearInterval(timer);
+                window.location.reload();
+              } else {
+                updateText();
+              }
+            }, 1000);
+          } else {
+            msg.textContent =
+              'O servidor de preview atingiu o limite temporário de taxa (HTTP 429). Aguarde cerca de 30 segundos e clique em Tentar Novamente.';
+          }
+        }
+
+        window.addEventListener(
+          'error',
+          function (e) {
+            if (e && e.target && e.target.tagName === 'SCRIPT') {
+              showFallback('Falha ao baixar o pacote do jogo (possível HTTP 429).');
+            }
+          },
+          true
+        );
+
+        setTimeout(function () {
+          if (!window.__NEX_STRIKE_MOUNTED) {
+            showFallback('O carregamento demorou mais que o esperado (possível HTTP 429).');
+          }
+        }, 18000);
+      })();
+    </script>
+
+  </body>
+</html>
